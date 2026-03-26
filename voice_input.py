@@ -1,6 +1,6 @@
 """
 Voice Input v3 — Vosk streaming + voice commands
-Alt+Z = start / stop
+Alt+X = start / stop
 
 Voice commands (say while recording):
   удали          — delete last word
@@ -21,8 +21,8 @@ import vosk
 import keyboard, pyperclip
 
 # ── settings ───────────────────────────────────────────────
-HOTKEY      = "alt+z"
-MODEL_PATH  = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model")
+HOTKEY      = "alt+x"
+MODEL_PATH  = r"C:\Users\PC\golos\model"
 SAMPLE_RATE = 16000
 BLOCK_SIZE  = 4000
 # ───────────────────────────────────────────────────────────
