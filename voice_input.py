@@ -48,24 +48,42 @@ DELETE_CMDS     = {"удали", "удалить", "удали слово", "с�
 DELETE_ALL_CMDS = {"удали все", "удалить все", "стереть все", "удали всё", "удалить всё", "стереть всё"}
 
 
-def make_tray_icon(color: str, dot: bool = False) -> Image.Image:
-    """Draw a microphone-like circle icon."""
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+def make_tray_icon(active: bool) -> Image.Image:
+    """Draw a clean mic icon: blue circle + white microphone (Mac-style)."""
+    size = 256
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.ellipse([4, 4, 60, 60], fill=color)
-    # white mic symbol
-    d.rectangle([24, 16, 40, 40], fill="white", outline="white")
-    d.ellipse([20, 32, 44, 52], fill="white")
-    d.rectangle([30, 50, 34, 58], fill="white")
-    d.line([22, 58, 42, 58], fill="white", width=3)
-    if dot:
-        # red recording dot in corner
-        d.ellipse([44, 4, 60, 20], fill="#ff3b30")
-    return img
+
+    # background circle
+    bg = "#007AFF" if active else "#8E8E93"   # blue when active, gray when idle
+    d.ellipse([0, 0, size - 1, size - 1], fill=bg)
+
+    # mic capsule (rounded rectangle) — upper center
+    mx, my = size // 2, size // 2
+    cw, ch = 72, 96          # capsule width / height
+    cx0, cy0 = mx - cw // 2, my - ch // 2 - 16
+    cx1, cy1 = mx + cw // 2, my + ch // 2 - 16
+    r = cw // 2
+    d.rounded_rectangle([cx0, cy0, cx1, cy1], radius=r, fill="white")
+
+    # mic stand arc
+    arc_margin = 44
+    arc_top    = my - 10
+    arc_bot    = my + 52
+    d.arc([arc_margin, arc_top, size - arc_margin, arc_bot],
+          start=180, end=0, fill="white", width=12)
+
+    # vertical stem
+    d.rectangle([mx - 6, my + 44, mx + 6, my + 68], fill="white")
+
+    # horizontal base
+    d.rectangle([mx - 34, my + 64, mx + 34, my + 76], fill="white")
+
+    return img.resize((64, 64), Image.LANCZOS)
 
 
-ICON_IDLE = make_tray_icon("#555555")          # gray — idle
-ICON_REC  = make_tray_icon("#34c759", dot=True) # green + red dot — recording
+ICON_IDLE = make_tray_icon(active=False)   # gray
+ICON_REC  = make_tray_icon(active=True)    # blue
 
 
 def type_text(text: str) -> int:
